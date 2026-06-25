@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý bài hát | Melody Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #2E073F;
+            --accent-purple: #7A1CAC;
+            --highlight-purple: #AD49E1;
+            --bg-light: #EBD3F8;
+            
+            --white: #ffffff;
+            --text-main: #1a0228;
+            --text-muted: #5e476d;
+            --error: #c62828;
+            --success: #2e7d32;
+            --radius-lg: 16px;
+            --radius-md: 8px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --shadow: 0 10px 30px rgba(46, 7, 63, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-light);
+            background-image: radial-gradient(at 0% 0%, rgba(122, 28, 172, 0.15) 0px, transparent 50%),
+                              radial-gradient(at 100% 100%, rgba(235, 211, 248, 0.3) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(122, 28, 172, 0.15);
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            box-shadow: var(--shadow);
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            border-bottom: 2px solid rgba(122, 28, 172, 0.1);
+            padding-bottom: 20px;
+        }
+
+        .logo-section h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            letter-spacing: -0.5px;
+        }
+
+        .logo-section p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 24px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            transition: var(--transition);
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-purple);
+            color: var(--white);
+            box-shadow: 0 4px 15px rgba(122, 28, 172, 0.25);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 7, 63, 0.35);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--accent-purple);
+            border: 2px solid var(--accent-purple);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--accent-purple);
+            color: var(--white);
+            transform: translateY(-2px);
+        }
+
+        .alert-success {
+            background-color: rgba(46, 125, 50, 0.1);
+            border-left: 4px solid var(--success);
+            color: var(--success);
+            padding: 16px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            font-weight: 500;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-10px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .songs-table-container {
+            overflow-x: auto;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(122, 28, 172, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            background: var(--white);
+        }
+
+        th {
+            background-color: var(--primary-dark);
+            color: var(--white);
+            padding: 16px 20px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 18px 20px;
+            border-bottom: 1px solid rgba(122, 28, 172, 0.08);
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: rgba(235, 211, 248, 0.2);
+            transition: var(--transition);
+        }
+
+        .song-title {
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        .song-artist {
+            color: var(--accent-purple);
+            font-weight: 500;
+        }
+
+        .song-genre {
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn-edit {
+            padding: 6px 14px;
+            font-size: 0.85rem;
+            background-color: var(--highlight-purple);
+            color: var(--white);
+        }
+
+        .btn-edit:hover {
+            background-color: var(--accent-purple);
+            transform: translateY(-1px);
+        }
+
+        .no-songs {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Alert message -->
+        <div th:if="${successMessage}" class="alert-success" th:text="${successMessage}"></div>
+
+        <header>
+            <div class="logo-section">
+                <h1>Melody Hub</h1>
+                <p>Hệ thống quản lý thông tin bài hát</p>
+            </div>
+            <a th:href="@{/songs/create}" class="btn btn-primary">Thêm bài hát</a>
+        </header>
+
+        <div class="songs-table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 8%">ID</th>
+                        <th style="width: 32%">Tên bài hát</th>
+                        <th style="width: 25%">Nghệ sĩ</th>
+                        <th style="width: 25%">Thể loại</th>
+                        <th style="width: 10%; text-align: center;">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="song : ${songs}">
+                        <td th:text="${song.id}">1</td>
+                        <td><span class="song-title" th:text="${song.name}">Tên bài hát</span></td>
+                        <td><span class="song-artist" th:text="${song.artist}">Nghệ sĩ</span></td>
+                        <td><span class="song-genre" th:text="${song.genre}">Thể loại</span></td>
+                        <td style="text-align: center;">
+                            <div class="actions">
+                                <a th:href="@{/songs/update/{id}(id=${song.id})}" class="btn btn-edit">Sửa</a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(songs)}">
+                        <td colspan="5" class="no-songs">Danh sách bài hát trống. Hãy thêm bài hát mới!</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
